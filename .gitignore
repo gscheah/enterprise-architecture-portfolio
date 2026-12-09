@@ -1,0 +1,32 @@
+# Local operating system files
+.DS_Store
+Thumbs.db
+
+# Editor configuration
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+~$*
+
+# Local environment and credentials
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Terraform local state and configuration
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+
+# Local security scan outputs
+.security-reports/
