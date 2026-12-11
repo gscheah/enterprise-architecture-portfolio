@@ -60,7 +60,19 @@ These results represent historical implementation verification within the develo
 
 The architecture document presents six complementary viewpoints covering the end-to-end platform, metadata-driven ingestion, Medallion Architecture, workload identity, data quality execution gating and the analytical data model.
 
-Supporting implementation examples, verification evidence and the executive presentation are being prepared for publication.
+### Implementation Examples
+
+Explore selected implementation patterns from the historical development environment.
+
+| Architecture pattern | Demonstrated capability |
+|---|---|
+| [Metadata-driven ingestion](implementation-examples/ingestion/README.md) | Reusable orchestration, parameter-driven processing and operational auditing |
+| [Data quality execution gate](implementation-examples/dbt/README.md) | Automated business validation, downstream execution control and reconciliation |
+| [Modular infrastructure as code](implementation-examples/terraform/README.md) | Reusable Terraform modules, configuration management and resource dependencies |
+
+Each example presents selected historical implementation extracts, architecture rationale and enterprise considerations rather than a complete deployment package.
+
+Supporting verification evidence and the executive presentation are being prepared for publication.
 
 ## Scope
 
