@@ -72,7 +72,11 @@ Explore selected implementation patterns from the historical development environ
 
 Each example presents selected historical implementation extracts, architecture rationale and enterprise considerations rather than a complete deployment package.
 
-Supporting verification evidence and the executive presentation are being prepared for publication.
+### Implementation and Verification Evidence
+
+[Explore the implementation and verification evidence](evidence.md), including end-to-end data reconciliation, automated data quality results, controlled failure and recovery, infrastructure engineering and governed delivery milestones.
+
+The executive presentation is being prepared for publication.
 
 ## Scope
 
