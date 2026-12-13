@@ -1,30 +1,32 @@
-# Enterprise Architecture Portfolio
+# GS | Architecture Portfolio
 
-## GS Cheah
+**Building trusted enterprise platforms.**
 
-**Solution Architect | Data & Integration**
+Data Architecture · Integration · Governance · AI
 
-*Independent Architecture & Engineering Portfolio*
+Independent architecture case studies connecting business problems with design decisions, selected implementation patterns and verified engineering outcomes across enterprise data platforms and integration.
 
-A collection of independent architecture case studies demonstrating practical approaches to enterprise data platforms, integration, governance and cloud engineering.
-
-Each case study connects business challenges, architecture decisions, selected implementation examples and verified engineering outcomes.
-
-## Architecture Focus
+## Architecture focus
 
 - Enterprise data and integration architecture
 - Cloud data platforms and analytical modelling
 - Data quality, governance and security
 - Architecture-driven engineering delivery
 
-## Case Studies
+AI is an area of architectural interest; demonstrated capabilities and future opportunities are distinguished within each case study.
 
-### 01 — Governed Enterprise Banking Data Platform on Azure
+## Case studies
 
-Metadata-driven ingestion, Medallion Architecture, automated data quality and dimensional modelling.
+### 01 — Enterprise Banking Data Platform
 
-*Publication in preparation.*
+An Azure development reference implementation exploring how metadata-driven ingestion, layered processing, workload identities and data quality execution controls support trusted banking analytics.
 
----
+[Explore Case Study 01](case-studies/01-banking-data-platform/README.md)
 
-All case studies are independent reference implementations using fictional business scenarios and synthetic data. They do not represent production client deployments.
+## About this portfolio
+
+The case studies use fictional business scenarios and synthetic data. They are independent reference implementations, not production client deployments or regulatory compliance certifications. Each case study records its demonstrated scope, trade-offs and future capabilities.
+
+**GS | Solution Architect — Data & Integration**
+
+© 2026 GS Cheah. All rights reserved. This portfolio is provided for professional and educational reference.
