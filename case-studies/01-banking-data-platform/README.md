@@ -1,85 +1,122 @@
-# Architecting a Governed Enterprise Banking Data Platform on Azure
+# Enterprise Banking Data Platform
 
-**Case Study 01**
+**Case Study 01 — Independent Azure DEV reference implementation**
 
-GS Cheah | Solution Architect | Data & Integration
+GS Cheah | Solution Architect — Data & Integration
 
-*Independent Architecture & Engineering Portfolio*
+[Portfolio home](../../README.md) · [View presentation (PDF)](presentation/enterprise-banking-data-platform-v1.4.pdf)
 
-## Architecture Signature
+## Business problem and objectives
 
-![Medallion Architecture](diagrams/medallion-architecture.svg)
+Banking data distributed across operational systems needs consistent integration, traceable processing and reliable quality controls before it can support analytical decisions. This case study uses a fictional bank and synthetic customer, account and transaction data to explore that problem.
 
-*Progressive refinement from source preservation to trusted analytical assets.*
+The objectives are to reuse ingestion logic across datasets, preserve source traceability, separate processing and access responsibilities, block dependent transformation after failed validation, and provide consistent dimensional structures for analytics.
 
-## Business Challenge
+## Solution and architectural decisions
 
-Banking data distributed across operational systems requires consistent integration, reliable data quality and traceability before it can support trusted enterprise analytics.
+Azure Data Factory (ADF) uses metadata in Azure SQL Database to ingest staged CSV files into Parquet in Azure Data Lake Storage Gen2. Azure SQL also holds operational control and audit records. Databricks processing establishes governed Bronze Delta tables, Unity Catalog controls table access, and dbt builds and validates Silver and Gold models.
 
-## Architecture Response
+| Decision | Benefit | Trade-off or boundary |
+|---|---|---|
+| Externalize ingestion metadata | Reuse orchestration across datasets | Runtime correctness depends on controlled metadata |
+| Separate ingestion and transformation | Clear processing responsibilities | Cross-service orchestration needs coordination |
+| Use a logical Medallion model | Explain progressive data refinement | Logical layers do not prove physical Silver/Gold storage mapping |
+| Separate workload identities and scoped grants | Distinguish authentication, orchestration and data access | Identity and permission administration remains necessary |
+| Gate Gold execution on Silver validation | Stop dependent processing after failed validation | No atomic publication, automatic rollback or invalidation of existing Gold |
+| Build dimensional models | Consistent analytical relationships | Current-state dimensions; SCD Type 2 is outside delivered scope |
+| Use modular Terraform | Reusable infrastructure definitions | Module, state and environment lifecycle management |
 
-An Azure-based reference implementation designed around:
+## Six architecture viewpoints
 
-- Metadata-driven ingestion using reusable orchestration.
-- Medallion Architecture from Landing to Gold.
-- Workload identity separation and governed data access.
-- Automated dbt validation with a blocking Silver-to-Gold execution dependency.
-- Dimensional modelling for analytical consumption.
-- Modular infrastructure and controlled engineering delivery.
+### Solution architecture
 
-## Demonstrated Outcomes
+![End-to-end Azure banking data platform, from staged source files through ingestion and lakehouse processing to analytical models](diagrams/solution-architecture.svg)
 
-| Metric | Verified Result |
-|---|---:|
-| Synthetic banking transactions reconciled | 69,929 |
-| dbt data tests passed | 92 |
-| Silver and Gold dbt models | 9 |
-| Reusable Terraform modules | 16 |
-| Implementation sprints completed | 10 |
-| Formally completed releases | 2 |
+The end-to-end view connects integration, processing, control metadata and analytical consumption. Shaded or logical boundaries do not establish network or security isolation.
 
-These results represent historical implementation verification within the development environment, not production performance benchmarks.
+### Metadata-driven ingestion
 
-## Technology Landscape
+![Reusable ADF ingestion driven by Azure SQL configuration, with source checks and operational audit records](diagrams/metadata-driven-ingestion.svg)
+
+Dataset configuration is separated from reusable orchestration. The demonstrated path ingests staged CSV to Parquet; it is not a claim of arbitrary source-system or streaming support.
+
+### Medallion architecture
+
+![Logical Landing, Bronze, Silver and Gold responsibilities for progressive data refinement](diagrams/medallion-architecture.svg)
+
+Landing preserves source files, Bronze provides source-aligned processing, and Silver and Gold express validation and analytical transformation responsibilities. The logical view is distinct from physical storage implementation.
+
+### Workload identity
+
+![Distinct workload identities and authorization layers for Azure orchestration, Databricks execution and governed table access](diagrams/workload-identity.svg)
+
+Azure RBAC, job execution permissions and Unity Catalog grants serve different purposes. Scoped grants do not imply complete private connectivity.
+
+### Data quality execution gate
+
+![Silver validation controls dependent Gold execution, with separate failure and recovery paths](diagrams/data-quality-gate.svg)
+
+Silver comprises three models and 39 dbt tests; Gold comprises six models and 53 tests. A failed Silver validation blocks dependent Gold execution. Existing Gold data is not automatically invalidated, rolled back or atomically republished.
+
+### Dimensional model
+
+![Banking transaction fact related to customer, account, product, branch and date dimensions](diagrams/dimensional-model.svg)
+
+The model contains one transaction fact and five dimensions. Transaction amounts and non-additive balances have different analytical meanings. Branch attributes are customer-associated, and dimensions describe current state rather than SCD Type 2 history.
+
+[Read the detailed architecture and trade-offs](architecture.md)
+
+## Enterprise controls and technology
+
+The demonstrated controls combine metadata and audit records, workload identity separation, scoped data grants, dbt validation and a blocking execution dependency. Infrastructure definitions and controlled engineering delivery support traceability; they do not establish a complete production control framework.
 
 | Capability | Technology |
 |---|---|
-| Data simulation | Python |
+| Synthetic data simulation | Python |
 | Integration and orchestration | Azure Data Factory |
 | Metadata and operational control | Azure SQL Database |
-| Data storage | Azure Data Lake Storage Gen2 |
-| Lakehouse processing | Azure Databricks and Delta Lake |
-| Data access governance | Unity Catalog |
+| Source and lakehouse storage | Azure Data Lake Storage Gen2, Delta Lake |
+| Lakehouse processing and table access | Azure Databricks, Unity Catalog |
 | Transformation and data quality | dbt |
 | Infrastructure as code | Terraform |
-| Engineering governance | Git and GitHub |
+| Engineering delivery | Git and GitHub |
 
-## Explore the Case Study
+## Verified development outcomes
 
-[Explore the solution architecture](architecture.md)
+| Historical result | Verified scope |
+|---|---:|
+| Synthetic banking transactions reconciled | 69,929 |
+| Silver models / dbt tests | 3 / 39 |
+| Gold models / dbt tests | 6 / 53 |
+| Total models / dbt tests | 9 / 92 |
+| Successful dbt execution nodes | 101 = 9 models + 92 tests |
+| Reusable Terraform modules | 16 |
+| Completed implementation sprints | 10 |
+| Formally completed releases | 2 |
 
-The architecture document presents six complementary viewpoints covering the end-to-end platform, metadata-driven ingestion, Medallion Architecture, workload identity, data quality execution gating and the analytical data model.
+These are historical development-environment verification results, not production performance benchmarks, availability targets or ROI measurements. Separate Python data quality tests are not included in the 92 dbt tests. Controlled failure and recovery demonstrated execution dependency behaviour within that scope.
 
-### Implementation Examples
+## Explore implementation and evidence
 
-Explore selected implementation patterns from the historical development environment.
-
-| Architecture pattern | Demonstrated capability |
+| Reference | Focus |
 |---|---|
-| [Metadata-driven ingestion](implementation-examples/ingestion/README.md) | Reusable orchestration, parameter-driven processing and operational auditing |
-| [Data quality execution gate](implementation-examples/dbt/README.md) | Automated business validation, downstream execution control and reconciliation |
-| [Modular infrastructure as code](implementation-examples/terraform/README.md) | Reusable Terraform modules, configuration management and resource dependencies |
+| [Metadata-driven ingestion](implementation-examples/ingestion/README.md) | Reusable orchestration, runtime parameters and audit records |
+| [Data quality execution gate](implementation-examples/dbt/README.md) | Validation, downstream execution control and reconciliation |
+| [Modular infrastructure](implementation-examples/terraform/README.md) | Reusable modules, configuration and resource dependencies |
+| [Implementation and verification evidence](evidence.md) | Selected historical reconciliation, failure/recovery and delivery results |
 
-Each example presents selected historical implementation extracts, architecture rationale and enterprise considerations rather than a complete deployment package.
+These references contain selected historical examples and rationale, not a complete deployment package.
 
-### Implementation and Verification Evidence
+## Presentation
 
-[Explore the implementation and verification evidence](evidence.md), including end-to-end data reconciliation, automated data quality results, controlled failure and recovery, infrastructure engineering and governed delivery milestones.
+[Download the slide-only presentation v1.4 (PDF)](presentation/enterprise-banking-data-platform-v1.4.pdf)
 
-The executive presentation is being prepared for publication.
+The ten-slide presentation summarizes the business context, architecture and demonstrated outcomes. Editable presentations and speaker notes are outside this portfolio's distribution scope.
 
-## Scope
+## Limitations and roadmap
 
-This independent reference implementation uses a fictional banking institution, synthetic data and an Azure development environment.
+This is an independent Azure DEV implementation using a fictional bank and synthetic data. It contains no real bank or customer data and does not represent a production deployment. Selected BCBS 239 principles informed the architecture; alignment of selected practices is not regulatory certification.
 
-The architecture was designed with reference to selected BCBS 239 principles. It does not represent a production banking deployment or regulatory compliance certification.
+Production hardening, full private connectivity, centralized monitoring, disaster recovery, enterprise catalog integration and automated cross-platform lineage remain future capabilities. Governed AI, historical dimensional tracking and complete end-to-end CI/CD are also future work. Demonstrated Unity Catalog table-access controls do not establish an enterprise-wide catalog or lineage capability.
+
+**GS | Solution Architect — Data & Integration**
